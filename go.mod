@@ -1,3 +1,3 @@
-module aka-traversal
+module aka
 
 go 1.22
