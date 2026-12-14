@@ -94,7 +94,7 @@ The response contains the measured times, the estimated complexity fit for each 
 ## 📂 Repository Structure
 
 ```
-aka-tree/
+TuBesAKA/
 ├── tree.go                  # Core logic: tree, traversals, timing, complexity estimate
 ├── main.go                  # Entry point: HTTP server, API, and CLI mode
 ├── go.mod
@@ -118,8 +118,8 @@ aka-tree/
 ### Run with Go
 1. *Clone* this repository:
    ```bash
-   git clone https://github.com/<username>/<repository>.git
-   cd <repository>
+   git clone https://github.com/notajosh/TuBesAKA.git
+   cd TuBesAKA
    ```
 2. Start the server:
    ```bash
