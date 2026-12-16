@@ -8,74 +8,127 @@
 <link href="style.css" rel="stylesheet">
 </head>
 <body>
-<nav class="navbar bg-body-tertiary border-bottom mb-4">
+<header class="hero">
   <div class="container">
-    <span class="navbar-brand mb-0 h1">Binary Tree Traversal</span>
-    <span class="small text-body-secondary">Iterative vs Recursive · logic in Go</span>
+    <span class="badge rounded-pill hero-badge mb-3">Algorithm Complexity Analysis · Final Project</span>
+    <h1 class="display-6 fw-bold mb-2">Binary Tree Traversal</h1>
+    <p class="lead mb-0">Navigate an academic hierarchy stored as a binary tree, and compare <b>iterative</b> vs <b>recursive</b> traversal. All logic runs in Go.</p>
   </div>
-</nav>
+</header>
 
 <main class="container pb-5">
-  <p class="text-body-secondary">The academic hierarchy University → Program → Major → Class → Student is built from the Students Performance in Exams dataset (Program = race/ethnicity group, Major = parental level of education, Class = test preparation course) and stored as a left-child right-sibling binary tree. Running times are measured by a Go program on the server.</p>
+  <ul class="nav nav-pills main-tabs mb-4" role="tablist">
+    <li class="nav-item"><button class="nav-link active" data-bs-toggle="pill" data-bs-target="#pane-tree" id="tab-tree" type="button">🌳 Tree View</button></li>
+    <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#pane-bench" id="tab-bench" type="button">📈 Benchmark</button></li>
+  </ul>
 
-  <div class="card mb-4"><div class="card-body">
-    <form id="f" class="row g-3">
-      <div class="col-12">
-        <label class="form-label" for="sizes">Input sizes n (comma-separated)</label>
-        <input class="form-control" id="sizes" value="1,10,100,500,1000,2000,5000,10000" required>
-        <div class="form-text">Any integer from 1 to 200,000. Presets:
-          <a href="#" class="preset" data-s="10,50,100,500,1000">small</a> ·
-          <a href="#" class="preset" data-s="1,10,100,500,1000,2000,5000,10000">standard</a> ·
-          <a href="#" class="preset" data-s="1000,5000,10000,25000,50000,100000,200000">large</a>
+  <div class="tab-content">
+  <!-- ================= TREE VIEW ================= -->
+  <section class="tab-pane fade show active" id="pane-tree">
+    <div class="card glass mb-4"><div class="card-body">
+      <p class="text-body-secondary mb-3">The hierarchy <b>University → Program → Major → Class → Student</b> is built from the Students Performance in Exams dataset (Program = race/ethnicity group, Major = parental level of education, Class = test preparation course) and stored as a left-child right-sibling binary tree: <span class="edge-solid"></span> <b>left</b> = first child, <span class="edge-dash"></span> <b>right</b> = next sibling. Siblings are kept in the order they first appear in the dataset.</p>
+      <div class="row g-3 align-items-end">
+        <div class="col-6 col-md-3"><label class="form-label" for="t_n">Students in tree (1 to 60)</label>
+          <input class="form-control" type="number" id="t_n" min="1" max="60" value="12"></div>
+        <div class="col-6 col-md-3"><label class="form-label" for="t_order">Traversal order</label>
+          <select class="form-select" id="t_order"><option value="pre">Preorder</option><option value="in">Inorder</option><option value="post">Postorder</option></select></div>
+        <div class="col-6 col-md-3"><label class="form-label" for="t_alg">Algorithm</label>
+          <select class="form-select" id="t_alg"><option value="iter">Iterative</option><option value="rec">Recursive</option></select></div>
+        <div class="col-6 col-md-3 d-flex gap-2">
+          <button class="btn btn-primary flex-fill" id="t_play" type="button">▶ Play</button>
+          <button class="btn btn-outline-secondary" id="t_step" type="button" title="Next step">⏭</button>
+          <button class="btn btn-outline-secondary" id="t_reset" type="button" title="Reset">↺</button>
+          <button class="btn btn-outline-secondary" id="t_all" type="button" title="Show all">⏩</button>
         </div>
       </div>
-      <div class="col-6 col-md-3"><label class="form-label" for="method">Method</label>
-        <select class="form-select" id="method"><option value="both">Both</option><option value="iter">Iterative</option><option value="rec">Recursive</option></select></div>
-      <div class="col-6 col-md-3"><label class="form-label" for="order">Traversal order</label>
-        <select class="form-select" id="order"><option value="pre">Preorder</option><option value="in">Inorder</option><option value="post">Postorder</option></select></div>
-      <div class="col-6 col-md-3"><label class="form-label" for="shape">Tree shape</label>
-        <select class="form-select" id="shape"><option value="h">Academic hierarchy</option><option value="k">Skewed (worst case)</option></select></div>
-      <div class="col-6 col-md-3"><label class="form-label" for="reps">Repetitions</label>
-        <input class="form-control" type="number" id="reps" min="1" max="200" value="30"></div>
-      <div class="col-12"><button class="btn btn-success" id="go" type="submit">Run</button></div>
-    </form>
-  </div></div>
+    </div></div>
 
-  <div id="err" class="alert alert-danger d-none"></div>
+    <div id="t_err" class="alert alert-danger d-none"></div>
 
-  <div id="out" class="d-none">
-    <div id="summary" class="alert alert-primary fs-5 py-3"></div>
-    <div id="verify" class="alert py-2"></div>
-
-    <div class="card mb-4"><div class="card-header fw-semibold">Complexity class</div>
-      <div class="table-responsive"><table class="table mb-0 align-middle">
-        <thead><tr><th>Algorithm</th><th>Time (theory)</th><th>Space (theory)</th><th>Log-log slope</th><th>R²</th><th>Estimate from data</th></tr></thead>
-        <tbody id="fit"></tbody></table></div>
-      <div class="card-body small text-body-secondary">
-        <b>Theory.</b> Recursive: T(n) = T(k) + T(n−k−1) + c. Every node is visited once, so T(n) = Θ(n). Iterative: every node is pushed and popped once (about 2n operations), also Θ(n). Space is O(h) for both (call stack vs. explicit stack).<br>
-        <b>Estimate.</b> A regression of ln(time) against ln(n) using points with n ≥ 100; a slope close to 1 means linear. This is an empirical estimate, not a formal proof.
+    <div class="row g-4">
+      <div class="col-xl-9">
+        <div class="card glass h-100">
+          <div class="card-header d-flex flex-wrap gap-2 justify-content-between align-items-center">
+            <span class="fw-semibold" id="t_rule"></span>
+            <span class="small" id="t_verify"></span>
+          </div>
+          <div class="card-body p-0"><div id="t_svg" class="tree-scroll"></div></div>
+          <div class="card-footer small d-flex flex-wrap gap-3" id="t_legend"></div>
+        </div>
+      </div>
+      <div class="col-xl-3">
+        <div class="card glass mb-4"><div class="card-header fw-semibold">Selected node</div>
+          <div class="card-body" id="t_info"><span class="text-body-secondary">Click a node in the tree.</span></div></div>
+        <div class="card glass"><div class="card-header fw-semibold">Visit sequence <span class="text-body-secondary fw-normal small" id="t_count"></span></div>
+          <div class="card-body"><div id="t_chips" class="chips"></div></div></div>
       </div>
     </div>
+  </section>
 
-    <div class="row g-4 mb-4">
-      <div class="col-lg-6"><div class="card h-100"><div class="card-header d-flex justify-content-between">
-        <span class="fw-semibold">Running time vs n</span>
-        <div class="form-check form-switch mb-0"><input class="form-check-input" type="checkbox" id="log"><label class="form-check-label small" for="log">log-log</label></div></div>
-        <div class="card-body"><div class="chart-box"><canvas id="c1"></canvas></div></div></div></div>
-      <div class="col-lg-6"><div class="card h-100"><div class="card-header fw-semibold">Time per node (ns/node)</div>
-        <div class="card-body"><div class="chart-box"><canvas id="c2"></canvas></div>
-        <div class="form-text">A flat line means time grows in proportion to n (linear).</div></div></div></div>
+  <!-- ================= BENCHMARK ================= -->
+  <section class="tab-pane fade" id="pane-bench">
+    <div class="card glass mb-4"><div class="card-body">
+      <form id="f" class="row g-3">
+        <div class="col-12">
+          <label class="form-label" for="sizes">Input sizes n (comma-separated)</label>
+          <input class="form-control" id="sizes" value="1,10,100,500,1000,2000,5000,10000" required>
+          <div class="form-text">Any integer from 1 to 200,000. Presets:
+            <a href="#" class="preset" data-s="10,50,100,500,1000">small</a> ·
+            <a href="#" class="preset" data-s="1,10,100,500,1000,2000,5000,10000">standard</a> ·
+            <a href="#" class="preset" data-s="1000,5000,10000,25000,50000,100000,200000">large</a>
+          </div>
+        </div>
+        <div class="col-6 col-md-3"><label class="form-label" for="method">Method</label>
+          <select class="form-select" id="method"><option value="both">Both</option><option value="iter">Iterative</option><option value="rec">Recursive</option></select></div>
+        <div class="col-6 col-md-3"><label class="form-label" for="order">Traversal order</label>
+          <select class="form-select" id="order"><option value="pre">Preorder</option><option value="in">Inorder</option><option value="post">Postorder</option></select></div>
+        <div class="col-6 col-md-3"><label class="form-label" for="shape">Tree shape</label>
+          <select class="form-select" id="shape"><option value="h">Academic hierarchy</option><option value="k">Skewed (worst case)</option></select></div>
+        <div class="col-6 col-md-3"><label class="form-label" for="reps">Repetitions</label>
+          <input class="form-control" type="number" id="reps" min="1" max="200" value="30"></div>
+        <div class="col-12"><button class="btn btn-primary" id="go" type="submit">Run</button></div>
+      </form>
+    </div></div>
+
+    <div id="err" class="alert alert-danger d-none"></div>
+
+    <div id="out" class="d-none">
+      <div id="summary" class="summary mb-3"></div>
+      <div id="verify" class="alert py-2"></div>
+
+      <div class="card glass mb-4"><div class="card-header fw-semibold">Complexity class</div>
+        <div class="table-responsive"><table class="table mb-0 align-middle">
+          <thead><tr><th>Algorithm</th><th>Time (theory)</th><th>Space (theory)</th><th>Log-log slope</th><th>R²</th><th>Estimate from data</th></tr></thead>
+          <tbody id="fit"></tbody></table></div>
+        <div class="card-body small text-body-secondary">
+          <b>Theory.</b> Recursive: T(n) = T(k) + T(n−k−1) + c. Every node is visited once, so T(n) = Θ(n). Iterative: every node is pushed and popped once (about 2n operations), also Θ(n). Space is O(h) for both (call stack vs. explicit stack).<br>
+          <b>Estimate.</b> A regression of ln(time) against ln(n) using points with n ≥ 100; a slope close to 1 means linear. This is an empirical estimate, not a formal proof.
+        </div>
+      </div>
+
+      <div class="row g-4 mb-4">
+        <div class="col-lg-6"><div class="card glass h-100"><div class="card-header d-flex justify-content-between">
+          <span class="fw-semibold">Running time vs n</span>
+          <div class="form-check form-switch mb-0"><input class="form-check-input" type="checkbox" id="log"><label class="form-check-label small" for="log">log-log</label></div></div>
+          <div class="card-body"><div class="chart-box"><canvas id="c1"></canvas></div></div></div></div>
+        <div class="col-lg-6"><div class="card glass h-100"><div class="card-header fw-semibold">Time per node (ns/node)</div>
+          <div class="card-body"><div class="chart-box"><canvas id="c2"></canvas></div>
+          <div class="form-text">A flat line means time grows in proportion to n (linear).</div></div></div></div>
+      </div>
+
+      <div class="card glass mb-4"><div class="card-header fw-semibold">Running time table (ms per traversal)</div>
+        <div class="table-responsive"><table class="table table-sm mb-0 text-end">
+          <thead><tr><th class="text-start">n</th><th>Nodes</th><th>Iterative</th><th>Recursive</th><th>Rec/Iter</th><th>Iter ns/node</th><th>Rec ns/node</th></tr></thead>
+          <tbody id="tb"></tbody></table></div></div>
+
+      <div class="card glass"><div class="card-header fw-semibold">Visit order (first 40 nodes)</div>
+        <div class="card-body"><ol id="pv" class="mb-0 small"></ol></div></div>
     </div>
-
-    <div class="card mb-4"><div class="card-header fw-semibold">Running time table (ms per traversal)</div>
-      <div class="table-responsive"><table class="table table-sm mb-0 text-end">
-        <thead><tr><th class="text-start">n</th><th>Nodes</th><th>Iterative</th><th>Recursive</th><th>Rec/Iter</th><th>Iter ns/node</th><th>Rec ns/node</th></tr></thead>
-        <tbody id="tb"></tbody></table></div></div>
-
-    <div class="card"><div class="card-header fw-semibold">Visit order (first 40 nodes)</div>
-      <div class="card-body"><ol id="pv" class="mb-0 small"></ol></div></div>
+  </section>
   </div>
 </main>
+
+<footer class="text-center small text-body-secondary pb-4">Telkom University · School of Informatics · Algorithm Complexity Analysis</footer>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script>
