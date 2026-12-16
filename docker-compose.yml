@@ -4,4 +4,4 @@ services:
     container_name: aka
     restart: unless-stopped
     ports:
-      - "127.0.0.1:8432:8080"
+      - "127.0.0.1:{HOST_PORT:-8123}:8080"
